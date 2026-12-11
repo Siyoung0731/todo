@@ -43,23 +43,21 @@ def show_menu():
     print("2. 추가")
     print("3. 완료")
     print("4. 삭제")
-    print("5. 종료")
+    print("5. 검색")
+    print("6. 종료")
 
 
-def show_todos(todos):
-    """할 일 목록을 번호, 상태, 할 일 세 칸짜리 표로 보여 줘요."""
-    if len(todos) == 0:
-        print("할 일이 없어요.")
-        return
-
+def print_table(table_title, numbered_todos):
+    """(번호, 할 일) 묶음들을 번호, 상태, 할 일 세 칸짜리 표로 보여 줘요.
+    목록 보기와 검색이 이 함수를 같이 써요."""
     # 표를 만들고, 맨 위에 들어갈 칸 이름(열)을 정해요.
-    table = Table(title="할 일 목록")
+    table = Table(title=table_title)
     table.add_column("번호", justify="right")  # 번호는 오른쪽 정렬해요.
     table.add_column("상태", justify="center")  # 상태는 가운데 정렬해요.
     table.add_column("할 일")
 
-    # enumerate(..., start=1)을 쓰면 번호가 1부터 시작해요.
-    for number, todo in enumerate(todos, start=1):
+    # numbered_todos에는 (번호, 할 일) 묶음이 들어 있어요.
+    for number, todo in numbered_todos:
         # 완료했으면 줄 전체 배경을 초록색으로 칠해요.
         # "black on green"은 "초록 배경 위에 검은 글자"라는 뜻이에요.
         # 글자까지 초록색이면 배경에 묻혀서 안 보이니까 글자는 검은색으로 해요.
@@ -76,6 +74,39 @@ def show_todos(todos):
         table.add_row(str(number), status, escape(todo["title"]), style=row_style)
 
     console.print(table)
+
+
+def show_todos(todos):
+    """할 일 목록 전체를 표로 보여 줘요."""
+    if len(todos) == 0:
+        print("할 일이 없어요.")
+        return
+
+    # enumerate(..., start=1)을 쓰면 번호가 1부터 시작해요.
+    print_table("할 일 목록", enumerate(todos, start=1))
+
+
+def search_todo(todos):
+    """검색어를 입력받아, 제목에 검색어가 들어간 할 일만 보여 줘요."""
+    keyword = input("검색어: ").strip()
+    if keyword == "":
+        print("검색어가 비어 있어요.")
+        return
+
+    # 검색어가 들어간 할 일만 골라 담아요.
+    # 번호는 전체 목록에서의 번호를 그대로 써요.
+    # 그래야 검색한 번호로 바로 완료(3번)나 삭제(4번)를 할 수 있어요.
+    found = []
+    for number, todo in enumerate(todos, start=1):
+        # lower()로 둘 다 소문자로 바꿔서, 영어 대소문자를 구분하지 않고 찾아요.
+        if keyword.lower() in todo["title"].lower():
+            found.append((number, todo))
+
+    if len(found) == 0:
+        print(f"'{keyword}'이(가) 들어간 할 일이 없어요.")
+        return
+
+    print_table(f"'{escape(keyword)}' 검색 결과", found)
 
 
 def add_todo(todos):
@@ -154,10 +185,12 @@ def main():
         elif choice == "4":
             delete_todo(todos)
         elif choice == "5":
+            search_todo(todos)
+        elif choice == "6":
             print("프로그램을 종료할게요. 안녕히 가세요!")
             break
         else:
-            print("1~5 중에서 골라 주세요.")
+            print("1~6 중에서 골라 주세요.")
 
 
 if __name__ == "__main__":
